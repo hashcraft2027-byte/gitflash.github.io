@@ -1,1 +1,346 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GitFlash | FUS 4.2</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: #07111f;
+    color: #ffffff;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    background: #101e35;
+    padding: 22px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #243650;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+    color: #ffffff;
+}
+
+.logo span {
+    color: #20c997;
+}
+
+.status {
+    color: #20c997;
+    font-size: 12px;
+}
+
+.container {
+    max-width: 950px;
+    margin: 35px auto;
+    padding: 15px;
+}
+
+.heading {
+    margin-bottom: 25px;
+}
+
+.heading h1 {
+    font-size: 27px;
+    margin-bottom: 8px;
+}
+
+.heading p {
+    color: #91a3bc;
+    font-size: 14px;
+}
+
+.balance {
+    background: linear-gradient(120deg, #123b49, #10233e);
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    border: 1px solid #245b63;
+}
+
+.balance small {
+    color: #a9c9d0;
+}
+
+.balance h2 {
+    font-size: 34px;
+    margin: 10px 0;
+    color: #20c997;
+}
+
+button {
+    border: none;
+    padding: 13px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.buy-btn {
+    background: #20c997;
+    color: #07111f;
+}
+
+.panel {
+    background: #101e35;
+    padding: 25px;
+    border-radius: 12px;
+    border: 1px solid #243650;
+    margin-bottom: 22px;
+}
+
+.panel h3 {
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    margin: 15px 0 8px;
+    font-size: 13px;
+    color: #b9c8dc;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    background: #07111f;
+    border: 1px solid #344760;
+    border-radius: 6px;
+    color: white;
+    outline: none;
+}
+
+input:focus {
+    border-color: #20c997;
+}
+
+.generate-btn {
+    background: #20c997;
+    color: #07111f;
+    width: 100%;
+    margin-top: 22px;
+}
+
+.send-btn {
+    background: #24466c;
+    color: white;
+    width: 100%;
+    margin-top: 12px;
+}
+
+.notice {
+    background: #172c43;
+    padding: 13px;
+    border-radius: 7px;
+    color: #a9c5e5;
+    font-size: 12px;
+    margin-top: 15px;
+    line-height: 1.6;
+}
+
+.history {
+    color: #91a3bc;
+    font-size: 13px;
+    line-height: 2;
+}
+
+.transaction {
+    border-bottom: 1px solid #243650;
+    padding: 12px 0;
+    word-break: break-all;
+}
+
+footer {
+    text-align: center;
+    padding: 25px 15px;
+    color: #7f91a9;
+    font-size: 11px;
+    border-top: 1px solid #243650;
+    margin-top: 45px;
+}
+
+@media(max-width:600px) {
+    header {
+        padding: 18px;
+    }
+    .container {
+        margin-top: 20px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">GIT<span>FLASH</span></div>
+    <div class="status">● SYSTEM ONLINE</div>
+</header>
+
+<div class="container">
+
+    <div class="heading">
+        <h1>FUS 4.2 Dashboard</h1>
+        <p>Digital transaction simulation platform</p>
+    </div>
+
+    <div class="balance">
+        <small>Available Demo Credits</small>
+        <h2 id="balance">1,000.00</h2>
+        <button class="buy-btn" onclick="buyCredits()">
+            Buy Demo Credits
+        </button>
+    </div>
+
+    <div class="panel">
+        <h3>Transaction Simulator</h3>
+
+        <label>Recipient Wallet Address</label>
+        <input
+            type="text"
+            id="wallet"
+            placeholder="Enter recipient wallet address"
+        >
+
+        <label>Demo Transaction Amount (USDT)</label>
+        <input
+            type="number"
+            id="amount"
+            placeholder="Enter amount"
+            min="0.01"
+            step="0.01"
+        >
+
+        <button class="generate-btn" onclick="generateTransaction()">
+            Generate Demo Transaction
+        </button>
+
+        <button class="send-btn" onclick="simulateSend()">
+            Simulate Sending
+        </button>
+
+        <div class="notice">
+            This is a demonstration interface.
+            Transactions are simulated and do not create,
+            issue, or transfer real USDT.
+        </div>
+    </div>
+
+    <div class="panel">
+        <h3>Transaction History</h3>
+        <div id="history" class="history">
+            No transactions yet.
+        </div>
+    </div>
+
+</div>
+
+<footer>
+    GitFlash | FUS 4.2<br><br>
+    Demo only: No real USDT is generated or transferred.
+</footer>
+
+<script>
+let credits = 1000;
+let currentTransaction = null;
+
+function updateBalance() {
+    document.getElementById("balance").textContent =
+        credits.toFixed(2);
+}
+
+function buyCredits() {
+    const amount = prompt(
+        "Enter demo credits to add:"
+    );
+
+    const value = Number(amount);
+
+    if (!Number.isFinite(value) || value <= 0) {
+        alert("Enter a valid credit amount.");
+        return;
+    }
+
+    credits += value;
+    updateBalance();
+
+    alert("Demo credits added successfully.");
+}
+
+function generateTransaction() {
+    const wallet = document.getElementById("wallet").value.trim();
+    const amount = Number(document.getElementById("amount").value);
+
+    if (!wallet || !Number.isFinite(amount) || amount <= 0) {
+        alert("Enter a wallet address and valid amount.");
+        return;
+    }
+
+    if (amount > credits) {
+        alert("Insufficient demo credits.");
+        return;
+    }
+
+    currentTransaction = {
+        wallet: wallet,
+        amount: amount,
+        reference: "DEMO-" + Date.now()
+    };
+
+    alert(
+        "Demo transaction generated.\nReference: " +
+        currentTransaction.reference
+    );
+}
+
+function simulateSend() {
+    if (!currentTransaction) {
+        alert("Generate a demo transaction first.");
+        return;
+    }
+
+    if (currentTransaction.amount > credits) {
+        alert("Insufficient demo credits.");
+        return;
+    }
+
+    credits -= currentTransaction.amount;
+    updateBalance();
+
+    const history = document.getElementById("history");
+
+    const item = document.createElement("div");
+    item.className = "transaction";
+
+    item.textContent =
+        "SIMULATED | " +
+        currentTransaction.amount.toFixed(2) +
+        " USDT | " +
+        currentTransaction.wallet +
+        " | " +
+        currentTransaction.reference;
+
+    history.prepend(item);
+
+    alert("Simulation completed. No real USDT was sent.");
+
+    currentTransaction = null;
+}
+</script>
+
+</body>
+</html>
+
